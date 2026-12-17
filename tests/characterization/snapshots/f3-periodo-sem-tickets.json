@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "content_type": "application/json",
+  "body": {
+    "start": "2025-01-01",
+    "end": "2025-01-31",
+    "total_tickets": 0,
+    "topics": []
+  }
+}

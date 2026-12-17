@@ -1,0 +1,143 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0
+rootdir: /tests
+plugins: anyio-4.16.0
+collected 34 items
+
+behavior/test_flows.py ......                                            [ 17%]
+behavior/test_governance.py ....                                         [ 29%]
+behavior/test_resilience.py ........................                     [100%]
+
+==================================== PASSES ====================================
+_________________ test_classification_answers_within_3_seconds _________________
+----------------------------- Captured stdout call -----------------------------
+test_classification_answers_within_3_seconds {"seconds": [1.1, 1.1, 1.1, 1.11, 1.1]}
+_______________________ test_extraction_answers_at_once ________________________
+----------------------------- Captured stdout call -----------------------------
+test_extraction_answers_at_once {"seconds": 1.1}
+____________________ test_suggestion_streams_from_the_start ____________________
+----------------------------- Captured stdout call -----------------------------
+test_suggestion_streams_from_the_start {"first_chunk": 0.83, "total": 16.17, "chunks": 606}
+_____________________ test_month_report_covers_all_tickets _____________________
+----------------------------- Captured stdout call -----------------------------
+test_month_report_covers_all_tickets {"accepted_in": 0.01, "classification_meanwhile": 1.16, "ready_in": 86.8, "calls": 34, "report": {"start": "2026-08-01", "end": "2026-08-31", "total_tickets": 5000, "topics": [{"topic": "Atraso na entrega", "count": 570, "examples": ["TK-00010", "TK-00025", "TK-00028"]}, {"topic": "Pedido extraviado", "count": 512, "examples": ["TK-00005", "TK-00006", "TK-00009"]}, {"topic": "Problema no rastreio", "count": 486, "examples": ["TK-00001", "TK-00007", "TK-00008"]}, {"topic": "Troca por tamanho", "count": 428, "examples": ["TK-00015", "TK-00039", "TK-00045"]}, {"topic": "Arrependimento de compra", "count": 419, "examples": ["TK-00022", "TK-00034", "TK-00044"]}, {"topic": "Produto danificado", "count": 298, "examples": ["TK-00002", "TK-00040", "TK-00048"]}, {"topic": "Problema com boleto", "count": 297, "examples": ["TK-00020", "TK-00027", "TK-00029"]}, {"topic": "Cobrança duplicada", "count": 287, "examples": ["TK-00058", "TK-00099", "TK-00102"]}, {"topic": "Pix não reconhecido", "count": 280, "examples": ["TK-00021", "TK-00023", "TK-00050"]}, {"topic": "Defeito de fabricação", "count": 279, "examples": ["TK-00035", "TK-00041", "TK-00071"]}, {"topic": "Estorno pendente", "count": 277, "examples": ["TK-00024", "TK-00033", "TK-00046"]}, {"topic": "Produto não liga", "count": 275, "examples": ["TK-00018", "TK-00030", "TK-00036"]}, {"topic": "Outros assuntos", "count": 219, "examples": ["TK-00003", "TK-00011", "TK-00017"]}, {"topic": "Acesso à conta", "count": 197, "examples": ["TK-00012", "TK-00014", "TK-00072"]}, {"topic": "Cupom de desconto", "count": 176, "examples": ["TK-00004", "TK-00107", "TK-00108"]}]}}
+___________________ test_budget_refuses_before_the_provider ____________________
+----------------------------- Captured stdout call -----------------------------
+test_budget_refuses_before_the_provider {"status": 429, "body": {"error": {"message": "Budget has been exceeded! Key=demo-orcamento (sk-...ento) Current cost: 0.0001425, Max budget: 0.0001", "type": "budget_exceeded", "param": null, "code": "429"}}, "calls": 0}
+_________________ test_rate_limit_refuses_before_the_provider __________________
+----------------------------- Captured stdout call -----------------------------
+test_rate_limit_refuses_before_the_provider {"status": 429, "body": {"error": {"message": "Rate limit exceeded for api_key: 5ad6ac9c48e5e6aeffc6e606cde6596f2bf58164d038b56b2d72480f45f17a1e. Limit type: requests. Current limit: 2, Remaining: 0. Limit resets at: 2026-12-16 16:36:03 UTC", "type": "throttling_error", "param": null, "code": "429"}}, "calls": 2}
+_ test_application_key_only_reaches_its_capabilities[ticket-classification.mini] _
+----------------------------- Captured stdout call -----------------------------
+test_application_key_only_reaches_its_capabilities[ticket-classification.mini] {"status": 403}
+______ test_application_key_only_reaches_its_capabilities[gpt-fake-large] ______
+----------------------------- Captured stdout call -----------------------------
+test_application_key_only_reaches_its_capabilities[gpt-fake-large] {"status": 403}
+_ test_sync_features_fall_back_to_the_other_provider[error_500-500-/tickets/classification] _
+----------------------------- Captured stdout call -----------------------------
+test_sync_features_fall_back_to_the_other_provider[error_500-500-/tickets/classification] {"seconds": 2.72, "attempts": [["gpt-fake-large", 500], ["gpt-fake-large", 500], ["claude-fake-large", 200]]}
+_ test_sync_features_fall_back_to_the_other_provider[error_500-500-/tickets/extraction] _
+----------------------------- Captured stdout call -----------------------------
+test_sync_features_fall_back_to_the_other_provider[error_500-500-/tickets/extraction] {"seconds": 3.47, "attempts": [["gpt-fake-large", 500], ["gpt-fake-large", 500], ["claude-fake-large", 200]]}
+_ test_sync_features_fall_back_to_the_other_provider[error_429-429-/tickets/classification] _
+----------------------------- Captured stdout call -----------------------------
+test_sync_features_fall_back_to_the_other_provider[error_429-429-/tickets/classification] {"seconds": 5.98, "attempts": [["gpt-fake-large", 429], ["gpt-fake-large", 429], ["claude-fake-large", 200]]}
+_ test_sync_features_fall_back_to_the_other_provider[error_429-429-/tickets/extraction] _
+----------------------------- Captured stdout call -----------------------------
+test_sync_features_fall_back_to_the_other_provider[error_429-429-/tickets/extraction] {"seconds": 5.54, "attempts": [["gpt-fake-large", 429], ["gpt-fake-large", 429], ["claude-fake-large", 200]]}
+_______________ test_suggestion_falls_back_to_the_other_provider _______________
+----------------------------- Captured stdout call -----------------------------
+test_suggestion_falls_back_to_the_other_provider {"first_chunk": 2.87, "attempts": [["claude-fake-large", 500], ["claude-fake-large", 500], ["gpt-fake-large", 200]]}
+_________________ test_report_falls_back_to_the_other_provider _________________
+----------------------------- Captured stdout call -----------------------------
+test_report_falls_back_to_the_other_provider {"seconds": 12.4, "attempts": [["claude-fake-large", 500], ["claude-fake-large", 500], ["gpt-fake-large", 200]]}
+__________________ test_classification_accepts_the_weak_model __________________
+----------------------------- Captured stdout call -----------------------------
+test_classification_accepts_the_weak_model {"seconds": 4.84, "body": {"ticket_id": "TK-00042", "category": "delivery", "priority": "high"}, "attempts": [["gpt-fake-large", 500], ["gpt-fake-large", 500], ["claude-fake-large", 500], ["claude-fake-large", 500], ["gpt-fake-mini", 200]]}
+____________________ test_suggestion_accepts_the_weak_model ____________________
+----------------------------- Captured stdout call -----------------------------
+test_suggestion_accepts_the_weak_model {"first_chunk": 4.75, "chars": 1066, "attempts": [["claude-fake-large", 500], ["claude-fake-large", 500], ["gpt-fake-large", 500], ["gpt-fake-large", 500], ["gpt-fake-mini", 200]]}
+______________________ test_report_accepts_the_weak_model ______________________
+----------------------------- Captured stdout call -----------------------------
+test_report_accepts_the_weak_model {"seconds": 7.7, "attempts": [["claude-fake-large", 500], ["claude-fake-large", 500], ["gpt-fake-large", 500], ["gpt-fake-large", 500], ["gpt-fake-mini", 200]]}
+____________________ test_extraction_refuses_the_weak_model ____________________
+----------------------------- Captured stdout call -----------------------------
+test_extraction_refuses_the_weak_model {"seconds": 5.0, "body": {"detail": "Nenhum modelo disponível no momento"}, "attempts": [["gpt-fake-large", 500], ["gpt-fake-large", 500], ["claude-fake-large", 500], ["claude-fake-large", 500]]}
+_____ test_screen_features_fail_explicitly_without_any_provider[error_500] _____
+----------------------------- Captured stdout call -----------------------------
+test_screen_features_fail_explicitly_without_any_provider[error_500] {"seconds": {"/tickets/classification": 7.9, "/tickets/extraction": 5.0, "/tickets/reply-suggestion": 7.0}, "attempts": [["gpt-fake-large", 500], ["gpt-fake-large", 500], ["claude-fake-large", 500], ["claude-fake-large", 500], ["gpt-fake-mini", 500], ["gpt-fake-mini", 500], ["gpt-fake-large", 500], ["gpt-fake-large", 500], ["claude-fake-large", 500], ["claude-fake-large", 500], ["claude-fake-large", 500], ["claude-fake-large", 500], ["gpt-fake-large", 500], ["gpt-fake-large", 500], ["gpt-fake-mini", 500], ["gpt-fake-mini", 500]]}
+_____ test_screen_features_fail_explicitly_without_any_provider[error_429] _____
+----------------------------- Captured stdout call -----------------------------
+test_screen_features_fail_explicitly_without_any_provider[error_429] {"seconds": {"/tickets/classification": 12.0, "/tickets/extraction": 10.3, "/tickets/reply-suggestion": 12.0}, "attempts": [["gpt-fake-large", 429], ["gpt-fake-large", 429], ["claude-fake-large", 429], ["claude-fake-large", 429], ["gpt-fake-mini", 429], ["gpt-fake-mini", 429], ["gpt-fake-large", 429], ["gpt-fake-large", 429], ["claude-fake-large", 429], ["claude-fake-large", 429], ["claude-fake-large", 429], ["claude-fake-large", 429], ["gpt-fake-large", 429], ["gpt-fake-large", 429], ["gpt-fake-mini", 429], ["gpt-fake-mini", 429]]}
+______ test_screen_features_fail_explicitly_without_any_provider[timeout] ______
+----------------------------- Captured stdout call -----------------------------
+test_screen_features_fail_explicitly_without_any_provider[timeout] {"seconds": {"/tickets/classification": 9.1, "/tickets/extraction": 6.1, "/tickets/reply-suggestion": 9.1}, "attempts": [["gpt-fake-large", 504], ["claude-fake-large", 504], ["gpt-fake-mini", 504], ["gpt-fake-large", 504], ["claude-fake-large", 504], ["claude-fake-large", 504], ["gpt-fake-large", 504], ["gpt-fake-mini", 504]]}
+__________ test_report_fails_visibly_without_any_provider[error_500] ___________
+----------------------------- Captured stdout call -----------------------------
+test_report_fails_visibly_without_any_provider[error_500] {"seconds": 7.2, "body": {"state": "failed", "reason": "Nenhum modelo disponível para gerar o relatório"}, "calls": 24}
+__________ test_report_fails_visibly_without_any_provider[error_429] ___________
+----------------------------- Captured stdout call -----------------------------
+test_report_fails_visibly_without_any_provider[error_429] {"seconds": 13.4, "body": {"state": "failed", "reason": "Nenhum modelo disponível para gerar o relatório"}, "calls": 24}
+___________ test_report_fails_visibly_without_any_provider[timeout] ____________
+----------------------------- Captured stdout call -----------------------------
+test_report_fails_visibly_without_any_provider[timeout] {"seconds": 44.7, "body": {"state": "failed", "reason": "Nenhum modelo disponível para gerar o relatório"}, "calls": 12}
+_ test_stuck_primary_does_not_hang_sync_features[timeout-/tickets/classification] _
+----------------------------- Captured stdout call -----------------------------
+test_stuck_primary_does_not_hang_sync_features[timeout-/tickets/classification] {"seconds": 4.12, "attempts": ["gpt-fake-large", "claude-fake-large"]}
+_ test_stuck_primary_does_not_hang_sync_features[timeout-/tickets/extraction] __
+----------------------------- Captured stdout call -----------------------------
+test_stuck_primary_does_not_hang_sync_features[timeout-/tickets/extraction] {"seconds": 4.12, "attempts": ["gpt-fake-large", "claude-fake-large"]}
+_ test_stuck_primary_does_not_hang_sync_features[slow-/tickets/classification] _
+----------------------------- Captured stdout call -----------------------------
+test_stuck_primary_does_not_hang_sync_features[slow-/tickets/classification] {"seconds": 4.14, "attempts": ["gpt-fake-large", "claude-fake-large"]}
+___ test_stuck_primary_does_not_hang_sync_features[slow-/tickets/extraction] ___
+----------------------------- Captured stdout call -----------------------------
+test_stuck_primary_does_not_hang_sync_features[slow-/tickets/extraction] {"seconds": 4.13, "attempts": ["gpt-fake-large", "claude-fake-large"]}
+___________ test_stuck_primary_does_not_hang_the_suggestion[timeout] ___________
+----------------------------- Captured stdout call -----------------------------
+test_stuck_primary_does_not_hang_the_suggestion[timeout] {"first_chunk": 3.85, "attempts": ["claude-fake-large", "gpt-fake-large"]}
+____________ test_stuck_primary_does_not_hang_the_suggestion[slow] _____________
+----------------------------- Captured stdout call -----------------------------
+test_stuck_primary_does_not_hang_the_suggestion[slow] {"first_chunk": 3.84, "attempts": ["claude-fake-large", "gpt-fake-large"]}
+____ test_midstream_failure_reaches_the_client_as_an_error_event[anthropic] ____
+----------------------------- Captured stdout call -----------------------------
+test_midstream_failure_reaches_the_client_as_an_error_event[anthropic] {"chunks": 151, "last": ["error", {"ticket_id": "TK-00042", "message": "A geração foi interrompida"}], "attempts": [["claude-fake-large", 500]]}
+_____ test_midstream_failure_reaches_the_client_as_an_error_event[openai] ______
+----------------------------- Captured stdout call -----------------------------
+test_midstream_failure_reaches_the_client_as_an_error_event[openai] {"chunks": 151, "last": ["error", {"ticket_id": "TK-00042", "message": "A geração foi interrompida"}], "attempts": [["claude-fake-large", 500], ["claude-fake-large", 500], ["gpt-fake-large", 500]]}
+=========================== short test summary info ============================
+PASSED behavior/test_flows.py::test_classification_answers_within_3_seconds
+PASSED behavior/test_flows.py::test_extraction_answers_at_once
+PASSED behavior/test_flows.py::test_suggestion_streams_from_the_start
+PASSED behavior/test_flows.py::test_report_follows_request_reply
+PASSED behavior/test_flows.py::test_unknown_report_is_404
+PASSED behavior/test_flows.py::test_month_report_covers_all_tickets
+PASSED behavior/test_governance.py::test_budget_refuses_before_the_provider
+PASSED behavior/test_governance.py::test_rate_limit_refuses_before_the_provider
+PASSED behavior/test_governance.py::test_application_key_only_reaches_its_capabilities[ticket-classification.mini]
+PASSED behavior/test_governance.py::test_application_key_only_reaches_its_capabilities[gpt-fake-large]
+PASSED behavior/test_resilience.py::test_sync_features_fall_back_to_the_other_provider[error_500-500-/tickets/classification]
+PASSED behavior/test_resilience.py::test_sync_features_fall_back_to_the_other_provider[error_500-500-/tickets/extraction]
+PASSED behavior/test_resilience.py::test_sync_features_fall_back_to_the_other_provider[error_429-429-/tickets/classification]
+PASSED behavior/test_resilience.py::test_sync_features_fall_back_to_the_other_provider[error_429-429-/tickets/extraction]
+PASSED behavior/test_resilience.py::test_suggestion_falls_back_to_the_other_provider
+PASSED behavior/test_resilience.py::test_report_falls_back_to_the_other_provider
+PASSED behavior/test_resilience.py::test_classification_accepts_the_weak_model
+PASSED behavior/test_resilience.py::test_suggestion_accepts_the_weak_model
+PASSED behavior/test_resilience.py::test_report_accepts_the_weak_model
+PASSED behavior/test_resilience.py::test_extraction_refuses_the_weak_model
+PASSED behavior/test_resilience.py::test_screen_features_fail_explicitly_without_any_provider[error_500]
+PASSED behavior/test_resilience.py::test_screen_features_fail_explicitly_without_any_provider[error_429]
+PASSED behavior/test_resilience.py::test_screen_features_fail_explicitly_without_any_provider[timeout]
+PASSED behavior/test_resilience.py::test_report_fails_visibly_without_any_provider[error_500]
+PASSED behavior/test_resilience.py::test_report_fails_visibly_without_any_provider[error_429]
+PASSED behavior/test_resilience.py::test_report_fails_visibly_without_any_provider[timeout]
+PASSED behavior/test_resilience.py::test_stuck_primary_does_not_hang_sync_features[timeout-/tickets/classification]
+PASSED behavior/test_resilience.py::test_stuck_primary_does_not_hang_sync_features[timeout-/tickets/extraction]
+PASSED behavior/test_resilience.py::test_stuck_primary_does_not_hang_sync_features[slow-/tickets/classification]
+PASSED behavior/test_resilience.py::test_stuck_primary_does_not_hang_sync_features[slow-/tickets/extraction]
+PASSED behavior/test_resilience.py::test_stuck_primary_does_not_hang_the_suggestion[timeout]
+PASSED behavior/test_resilience.py::test_stuck_primary_does_not_hang_the_suggestion[slow]
+PASSED behavior/test_resilience.py::test_midstream_failure_reaches_the_client_as_an_error_event[anthropic]
+PASSED behavior/test_resilience.py::test_midstream_failure_reaches_the_client_as_an_error_event[openai]
+======================== 34 passed in 436.39s (0:07:16) ========================

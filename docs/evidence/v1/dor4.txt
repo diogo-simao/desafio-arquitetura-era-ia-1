@@ -1,0 +1,6 @@
+modelo antes: status=200 gpt-fake-large
+ app/helpdesk/config.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+código alterado e app reiniciado, sem build: status=200 gpt-fake-large
+depois do rebuild e da recriação do app (3993 ms): status=200 gpt-fake-mini
+alteração desfeita: status=200 gpt-fake-large; diferenças em app/: 0
