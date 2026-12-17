@@ -1,0 +1,138 @@
+[
+  {
+    "task": "classify",
+    "model": "gpt-fake-large",
+    "inputs": 300,
+    "different_from_large": 0,
+    "mean_chars": 47,
+    "mean_seconds": 1.11
+  },
+  {
+    "task": "classify",
+    "model": "claude-fake-large",
+    "inputs": 300,
+    "different_from_large": 0,
+    "mean_chars": 47,
+    "mean_seconds": 1.1
+  },
+  {
+    "task": "classify",
+    "model": "gpt-fake-mini",
+    "inputs": 300,
+    "different_from_large": 0,
+    "mean_chars": 47,
+    "mean_seconds": 0.38
+  },
+  {
+    "task": "classify",
+    "model": "claude-fake-mini",
+    "inputs": 300,
+    "different_from_large": 0,
+    "mean_chars": 47,
+    "mean_seconds": 0.38
+  },
+  {
+    "task": "extract",
+    "model": "gpt-fake-large",
+    "inputs": 300,
+    "different_from_large": 0,
+    "mean_chars": 44,
+    "mean_seconds": 1.08,
+    "wrong_order_number": 0,
+    "wrong_product": 0
+  },
+  {
+    "task": "extract",
+    "model": "claude-fake-large",
+    "inputs": 300,
+    "different_from_large": 0,
+    "mean_chars": 44,
+    "mean_seconds": 1.08,
+    "wrong_order_number": 0,
+    "wrong_product": 0
+  },
+  {
+    "task": "extract",
+    "model": "gpt-fake-mini",
+    "inputs": 300,
+    "different_from_large": 84,
+    "mean_chars": 42,
+    "mean_seconds": 0.37,
+    "wrong_order_number": 36,
+    "wrong_product": 51
+  },
+  {
+    "task": "extract",
+    "model": "claude-fake-mini",
+    "inputs": 300,
+    "different_from_large": 84,
+    "mean_chars": 42,
+    "mean_seconds": 0.37,
+    "wrong_order_number": 36,
+    "wrong_product": 51
+  },
+  {
+    "task": "suggest",
+    "model": "gpt-fake-large",
+    "inputs": 10,
+    "different_from_large": 0,
+    "mean_chars": 2423,
+    "mean_seconds": 15.96
+  },
+  {
+    "task": "suggest",
+    "model": "claude-fake-large",
+    "inputs": 10,
+    "different_from_large": 0,
+    "mean_chars": 2423,
+    "mean_seconds": 15.95
+  },
+  {
+    "task": "suggest",
+    "model": "gpt-fake-mini",
+    "inputs": 10,
+    "different_from_large": 10,
+    "mean_chars": 1070,
+    "mean_seconds": 2.09
+  },
+  {
+    "task": "suggest",
+    "model": "claude-fake-mini",
+    "inputs": 10,
+    "different_from_large": 10,
+    "mean_chars": 1070,
+    "mean_seconds": 2.09
+  },
+  {
+    "task": "topics",
+    "model": "gpt-fake-large",
+    "inputs": 3,
+    "different_from_large": 0,
+    "mean_chars": 1442,
+    "mean_seconds": 9.83
+  },
+  {
+    "task": "topics",
+    "model": "claude-fake-large",
+    "inputs": 3,
+    "different_from_large": 0,
+    "mean_chars": 1442,
+    "mean_seconds": 9.83
+  },
+  {
+    "task": "topics",
+    "model": "gpt-fake-mini",
+    "inputs": 3,
+    "different_from_large": 0,
+    "mean_chars": 1442,
+    "mean_seconds": 2.71
+  },
+  {
+    "task": "topics",
+    "model": "claude-fake-mini",
+    "inputs": 3,
+    "different_from_large": 0,
+    "mean_chars": 1442,
+    "mean_seconds": 2.71
+  }
+]

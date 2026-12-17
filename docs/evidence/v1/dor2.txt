@@ -1,0 +1,3 @@
+status=200 primeiro_byte=15.956378s total=15.956508s
+status=200 primeiro_byte=15.955683s total=15.955803s
+status=200 primeiro_byte=15.955256s total=15.955409s
