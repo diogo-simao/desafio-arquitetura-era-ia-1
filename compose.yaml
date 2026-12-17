@@ -42,10 +42,10 @@ services:
   app:
     build: ./app
     mem_limit: 256m
-    env_file: .env   # as features fora do piloto ainda chamam os providers direto
     environment:
       GATEWAY_URL: http://gateway:4000/v1
       GATEWAY_API_KEY: ${GATEWAY_MASTER_KEY}
+      TICKETS_FILE: /data/tickets.jsonl
     volumes:
       - ./data:/data:ro
     healthcheck:

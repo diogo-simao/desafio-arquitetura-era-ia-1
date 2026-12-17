@@ -1,10 +1,23 @@
 # Capacidades lógicas do helpdesk. A aplicação só conhece o model_name.
 model_list:
   - model_name: ticket-classification
-    litellm_params:
+    litellm_params: &openai
       model: openai/gpt-fake-large
       api_base: http://provider-fake:8090/openai/v1
       api_key: os.environ/FAKE_OPENAI_KEY
+
+  - model_name: order-extraction
+    litellm_params: *openai
+
+  - model_name: reply-suggestion
+    litellm_params: &anthropic
+      model: anthropic/claude-fake-large
+      api_base: http://provider-fake:8090/anthropic
+      api_key: os.environ/FAKE_ANTHROPIC_KEY
+      max_tokens: 2000   # o formato Messages exige
+
+  - model_name: topics-report
+    litellm_params: *anthropic
 
 general_settings:
   master_key: os.environ/GATEWAY_MASTER_KEY

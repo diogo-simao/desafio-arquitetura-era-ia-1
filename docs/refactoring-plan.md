@@ -57,3 +57,40 @@ A medição completa está em [`evidence/pilot/pilot.csv`](evidence/pilot/pilot.
 **`tickets` entra no plano.** Ele só estava fora da zona de dor porque importava `config`. Sem esse import, ficaria com I 0,00 e D 1,00, e o relatório continuaria preso a um arquivo JSONL. O relatório passou a depender do protocolo `TicketSource`, em `ports`, e o `tickets` virou o adaptador que lê o arquivo.
 
 **Banco e chaves virtuais ficam para depois da tag.** Na `v2-decoupled`, a aplicação usa a chave mestra do gateway. É uma chave do próprio gateway, o mínimo que a tag exige, e permite validar a refatoração sem subir o Postgres. A chave com orçamento e limite entra na `main`.
+
+## Handoff para o agente
+
+Usei o Claude Code, com o modelo Claude Opus 5.5. Ele recebeu o enunciado, o código da v1, o README do provider simulado, o CSV da v1 e a suíte já gravada. Ficou combinado que:
+
+- `provider-fake/`, `edge/`, `data/` e os snapshots da suíte não mudam;
+- a régua da métrica é a do enunciado, e o script foi conferido à mão contra três módulos (`config`, `llm` e `tickets`) antes de servir de juiz;
+- cada etapa só é aceita depois de medir e de rodar a suíte contra o compose.
+
+O que foi aceito e o que voltou:
+
+| Etapa | Juiz | Resultado |
+|---|---|---|
+| Piloto (`classification`) | Suíte | Aceito: 20 de 20 |
+| Piloto (`classification`) | Métrica | `config` piorou, com Ca de 6 para 7. O passo previsto para ele foi rejeitado, e o plano mudou |
+| Refatoração completa | Métrica | Aceita: só `schemas` na zona de dor |
+| `compose.yaml` da `v2` | `docker compose config` | Rejeitado: chave duplicada, com o serviço `gateway` inserido no lugar errado. Reescrito |
+| Refatoração completa | Suíte original, sem alteração | Aceita: 20 de 20, com todas as chamadas chegando ao provider pelo gateway |
+| Chaves virtuais (`main`) | Healthcheck do gateway | Rejeitado: uma chave de demonstração tinha 14 caracteres, e o LiteLLM exige 16 |
+| Versão final (`main`) | `characterization` e `behavior` | Aceita. A medição corrigiu o ADR de fallback, que estimava 1 s de atraso quando o primário devolve `500`. São 2,5 s |
+
+A métrica e a suíte pegam coisas diferentes. O problema do `config` passaria em todos os testes, e a chave curta não aparece em nenhuma métrica.
+
+## Resultado
+
+Medição da `v2-decoupled` ([CSV](../metrics/results/v2-decoupled.csv), [gráfico](../metrics/results/v2-decoupled.svg)):
+
+| Componente | Ca | Ce | I | A | D | Zona de dor |
+|---|---|---|---|---|---|---|
+| `ports` | 6 | 0 | 0,00 | 1,00 | 0,00 | não |
+| `schemas` | 5 | 0 | 0,00 | 0,00 | 1,00 | exceção declarada |
+| `gateway` | 1 | 1 | 0,50 | 0,00 | 0,50 | não |
+| `tickets` | 1 | 1 | 0,50 | 0,00 | 0,50 | não |
+| as quatro features | 1 | 2 | 0,67 | 0,00 | 0,33 | não |
+| `main` | 0 | 7 | 1,00 | 0,00 | 0,00 | não |
+
+Os quatro critérios de pronto foram atendidos. A suíte passou inteira, sem alteração, e as 13 chamadas que ela gerou chegaram ao provider pelo gateway.

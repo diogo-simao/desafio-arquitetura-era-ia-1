@@ -1,12 +1,13 @@
 from openai import OpenAI
 
-from . import config
 from .ports import ModelGateway
 
 
 class OpenAICompatibleGateway(ModelGateway):
-    def __init__(self):
-        self._client = OpenAI(api_key=config.GATEWAY_API_KEY, base_url=config.GATEWAY_URL, max_retries=0)
+    """O único ponto da aplicação que fala com o AI Gateway."""
+
+    def __init__(self, url: str, api_key: str):
+        self._client = OpenAI(base_url=url, api_key=api_key)
 
     def complete(self, capability: str, task: str, content: str) -> str:
         response = self._client.chat.completions.create(
