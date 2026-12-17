@@ -1,10 +1,12 @@
 from fastapi import FastAPI
 
 from . import classification, extraction, report, suggestion
+from .gateway import OpenAICompatibleGateway
 from .schemas import (Classification, OrderData, PeriodInput, ReplySuggestion, TicketInput,
                       TopicsReport)
 
 app = FastAPI(title="Helpdesk")
+gateway = OpenAICompatibleGateway()
 
 
 @app.get("/health")
@@ -14,7 +16,7 @@ def health():
 
 @app.post("/tickets/classification")
 def classify_ticket(ticket: TicketInput) -> Classification:
-    return classification.classify(ticket)
+    return classification.classify(ticket, gateway)
 
 
 @app.post("/tickets/reply-suggestion")
