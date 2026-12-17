@@ -1,11 +1,13 @@
-"""Testes de caracterização: fixam o que o helpdesk responde hoje, pela borda.
+"""Testes de caracterização, atualizados para o contrato da main.
 
-Cada caso compara status, tipo do conteúdo e corpo inteiro com o snapshot gravado da
-aplicação recebida. UPDATE_SNAPSHOTS=1 regrava os snapshots em vez de comparar.
+Os snapshots são os mesmos gravados da v1-coupled: o resultado de cada feature não mudou, só a
+forma de entrega. A F2 chega em trechos e a F3 fica pronta depois; aqui os dois são remontados
+antes da comparação. O contrato de cada modo é testado em tests/behavior/.
 """
 
 import json
 import os
+import time
 from pathlib import Path
 
 import httpx
@@ -23,20 +25,30 @@ def provider_in_normal_mode():
     httpx.post(f"{PROVIDER_URL}/admin/reset").raise_for_status()
 
 
+def result_of(response: httpx.Response) -> tuple[int, dict]:
+    """O resultado final da feature, qualquer que seja o modo de entrega."""
+    if response.headers.get("content-type", "").startswith("text/event-stream"):
+        events = [json.loads(line.removeprefix("data: ")) for line in response.text.splitlines()
+                  if line.startswith("data: ")]
+        return 200, {**events[-1], "suggestion": "".join(e["chunk"] for e in events[:-1])}
+    if response.status_code == 202:
+        for _ in range(60):
+            status = httpx.get(f"{EDGE_URL}{response.headers['location']}")
+            if status.status_code == 303:
+                report = httpx.get(f"{EDGE_URL}{status.headers['location']}")
+                return report.status_code, report.json()
+            assert status.json()["state"] in ("pending", "running"), status.text
+            time.sleep(1)
+        raise AssertionError("O relatório não terminou em 60 s")
+    return response.status_code, response.json()
+
+
 @pytest.mark.parametrize("name", CASES)
-def test_observed_behavior(name):
+def test_same_result_as_v1(name):
     path, body = CASES[name]
     response = httpx.post(f"{EDGE_URL}{path}", json=body, timeout=60)
-    observed = {
-        "status": response.status_code,
-        "content_type": response.headers.get("content-type"),
-        "body": response.json(),
-    }
-
-    snapshot = SNAPSHOTS / f"{name}.json"
-    if os.environ.get("UPDATE_SNAPSHOTS"):
-        snapshot.write_text(json.dumps(observed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    assert observed == json.loads(snapshot.read_text(encoding="utf-8"))
+    snapshot = json.loads((SNAPSHOTS / f"{name}.json").read_text(encoding="utf-8"))
+    assert result_of(response) == (snapshot["status"], snapshot["body"])
 
 
 def test_health():
