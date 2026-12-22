@@ -1,0 +1,95 @@
+# AI Gateway do helpdesk (LiteLLM Proxy).
+#
+# Para trocar o modelo físico de uma capacidade, mude a âncora do primário em model_list
+# (ex.: de *gpt-large para *gpt-mini) e rode:
+#   docker compose up -d --wait --no-deps --force-recreate gateway
+
+# Os modelos físicos, com credencial e preço. Os preços vêm do README do provider-fake:
+# sem eles o custo seria zero e nenhum orçamento estouraria.
+x-models:
+  - &gpt-large
+    model: openai/gpt-fake-large
+    api_base: http://provider-fake:8090/openai/v1
+    api_key: os.environ/FAKE_OPENAI_KEY
+    input_cost_per_token: 0.0000025
+    output_cost_per_token: 0.00001
+    max_retries: 0   # o retry é só o do roteador; o do SDK multiplicaria as tentativas
+  - &gpt-mini
+    model: openai/gpt-fake-mini
+    api_base: http://provider-fake:8090/openai/v1
+    api_key: os.environ/FAKE_OPENAI_KEY
+    input_cost_per_token: 0.00000015
+    output_cost_per_token: 0.0000006
+    max_retries: 0
+  - &claude-large
+    model: anthropic/claude-fake-large
+    api_base: http://provider-fake:8090/anthropic
+    api_key: os.environ/FAKE_ANTHROPIC_KEY
+    input_cost_per_token: 0.000003
+    output_cost_per_token: 0.000015
+    max_tokens: 2000   # o formato Messages exige
+    max_retries: 0
+  - &claude-mini   # fora de uso hoje; fica pronto para uma troca
+    model: anthropic/claude-fake-mini
+    api_base: http://provider-fake:8090/anthropic
+    api_key: os.environ/FAKE_ANTHROPIC_KEY
+    input_cost_per_token: 0.0000008
+    output_cost_per_token: 0.000004
+    max_tokens: 2000
+    max_retries: 0
+
+# As capacidades lógicas. A aplicação só conhece as quatro sem sufixo:
+#   <capacidade>           destino primário
+#   <capacidade>.fallback  modelo equivalente no outro provider
+#   <capacidade>.mini      modelo fraco, só onde uma resposta pior vale mais que nenhuma
+# Os prazos são em segundos. Em streaming, valem para cada trecho.
+model_list:
+  # F1: cerca de 1,1 s no large, para um limite de 3 s
+  - model_name: ticket-classification
+    litellm_params: {<<: *gpt-large, timeout: 3, stream_timeout: 3}
+  - model_name: ticket-classification.fallback
+    litellm_params: {<<: *claude-large, timeout: 3, stream_timeout: 3}
+  - model_name: ticket-classification.mini
+    litellm_params: {<<: *gpt-mini, timeout: 3, stream_timeout: 3}
+
+  # F4: saída curta, como a F1. Não tem mini: ele erra o número do pedido
+  - model_name: order-extraction
+    litellm_params: {<<: *gpt-large, timeout: 3, stream_timeout: 3}
+  - model_name: order-extraction.fallback
+    litellm_params: {<<: *claude-large, timeout: 3, stream_timeout: 3}
+
+  # F2: o primeiro trecho sai em cerca de 0,8 s no large
+  - model_name: reply-suggestion
+    litellm_params: {<<: *claude-large, timeout: 3, stream_timeout: 3}
+  - model_name: reply-suggestion.fallback
+    litellm_params: {<<: *gpt-large, timeout: 3, stream_timeout: 3}
+  - model_name: reply-suggestion.mini
+    litellm_params: {<<: *gpt-mini, timeout: 3, stream_timeout: 3}
+
+  # F3: um lote de 150 tickets leva cerca de 10 s no large
+  - model_name: topics-report
+    litellm_params: {<<: *claude-large, timeout: 18, stream_timeout: 18}
+  - model_name: topics-report.fallback
+    litellm_params: {<<: *gpt-large, timeout: 18, stream_timeout: 18}
+  - model_name: topics-report.mini
+    litellm_params: {<<: *gpt-mini, timeout: 8, stream_timeout: 8}
+
+router_settings:
+  # No máximo 2 tentativas por destino: a primeira e mais uma, depois de uma pausa.
+  # Timeout não se repete: quem travou uma vez consumiria de novo o prazo de quem espera.
+  num_retries: 1
+  retry_after: 0.5
+  retry_policy:
+    InternalServerErrorRetries: 1
+    RateLimitErrorRetries: 1
+    TimeoutErrorRetries: 0
+  disable_cooldowns: true   # sem circuit breaker: toda requisição começa pelo primário
+  fallbacks:
+    - ticket-classification: [ticket-classification.fallback, ticket-classification.mini]
+    - order-extraction: [order-extraction.fallback]
+    - reply-suggestion: [reply-suggestion.fallback, reply-suggestion.mini]
+    - topics-report: [topics-report.fallback, topics-report.mini]
+
+general_settings:
+  master_key: os.environ/GATEWAY_MASTER_KEY
+  database_url: os.environ/DATABASE_URL   # guarda as chaves e o gasto de cada uma

@@ -1,0 +1,24 @@
+# Chaves virtuais do gateway. O valor de cada uma vem da variável de ambiente indicada em `env`.
+# create_keys.py cria ou atualiza todas a cada subida do gateway.
+# O LiteLLM exige pelo menos 16 caracteres no valor da chave.
+
+# A chave da aplicação. O mês cheio (5.000 tickets nas quatro features) custa cerca de US$ 49;
+# o teto dá o dobro de folga. O limite de requisições contém um laço com defeito.
+- env: HELPDESK_GATEWAY_KEY
+  key_alias: helpdesk
+  models: [ticket-classification, reply-suggestion, topics-report, order-extraction]
+  max_budget: 100
+  budget_duration: 30d
+  rpm_limit: 600
+
+# Mesmos mecanismos, com valores que estouram em poucas chamadas (roteiro de governança do README).
+- env: DEMO_BUDGET_KEY
+  key_alias: demo-orcamento
+  models: [ticket-classification]
+  max_budget: 0.0001   # uma classificação custa cerca de US$ 0,00016
+  budget_duration: 30d
+
+- env: DEMO_RATE_LIMIT_KEY
+  key_alias: demo-limite
+  models: [ticket-classification]
+  rpm_limit: 2
